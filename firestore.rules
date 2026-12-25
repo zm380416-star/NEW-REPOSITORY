@@ -1,0 +1,219 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == "zm380416@gmail.com" && request.auth.token.email_verified == true) ||
+        (request.auth.token.email_verified == true && exists(/databases/$(database)/documents/admins/$(request.auth.uid)))
+      );
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+        'brandName', 'productName', 'price', 'currency', 'currencySymbol',
+        'netQuantity', 'shortTagline', 'productDescription', 'ingredients',
+        'usageInstructions', 'manufacturerDetails', 'productImageUrl',
+        'upiId', 'upiMerchantName', 'upiQrImageUrl', 'businessAddress',
+        'supportEmail', 'supportPhone', 'whatsappNumber', 'aboutContent', 'privacyPolicy',
+        'termsConditions', 'shippingPolicy', 'returnPolicy', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'brandName', 'productName', 'price', 'currency', 'currencySymbol',
+        'netQuantity', 'shortTagline', 'productDescription', 'ingredients',
+        'usageInstructions', 'manufacturerDetails', 'productImageUrl',
+        'upiId', 'upiMerchantName', 'upiQrImageUrl', 'businessAddress',
+        'supportEmail', 'supportPhone', 'whatsappNumber', 'aboutContent', 'privacyPolicy',
+        'termsConditions', 'shippingPolicy', 'returnPolicy', 'updatedAt'
+      ])
+      && data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 80
+      && data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 120
+      && data.price is number && data.price >= 1 && data.price <= 100000
+      && data.currency == 'INR'
+      && data.currencySymbol == '₹'
+      && data.netQuantity is string && data.netQuantity.size() <= 60
+      && data.shortTagline is string && data.shortTagline.size() <= 240
+      && data.productDescription is string && data.productDescription.size() <= 2500
+      && data.ingredients is string && data.ingredients.size() <= 2500
+      && data.usageInstructions is string && data.usageInstructions.size() <= 2500
+      && data.manufacturerDetails is string && data.manufacturerDetails.size() <= 1000
+      && data.productImageUrl is string && data.productImageUrl.size() <= 500000
+      && data.upiId is string && data.upiId.size() <= 120
+      && data.upiMerchantName is string && data.upiMerchantName.size() <= 120
+      && data.upiQrImageUrl is string && data.upiQrImageUrl.size() <= 500000
+      && data.businessAddress is string && data.businessAddress.size() <= 500
+      && data.supportEmail is string && data.supportEmail.size() <= 160
+      && data.supportPhone is string && data.supportPhone.size() <= 40
+      && data.whatsappNumber is string && data.whatsappNumber.size() <= 20
+      && data.aboutContent is string && data.aboutContent.size() <= 5000
+      && data.privacyPolicy is string && data.privacyPolicy.size() <= 8000
+      && data.termsConditions is string && data.termsConditions.size() <= 8000
+      && data.shippingPolicy is string && data.shippingPolicy.size() <= 8000
+      && data.returnPolicy is string && data.returnPolicy.size() <= 8000
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+        'orderId', 'orderSecret', 'customerName', 'mobileNumber', 'houseFlat',
+        'streetArea', 'city', 'state', 'pinCode', 'landmark', 'productName',
+        'unitPrice', 'quantity', 'totalAmount', 'utrNumber', 'paymentScreenshot',
+        'paymentStatus', 'orderStatus', 'adminNotes', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'orderId', 'orderSecret', 'customerName', 'mobileNumber', 'houseFlat',
+        'streetArea', 'city', 'state', 'pinCode', 'landmark', 'productName',
+        'unitPrice', 'quantity', 'totalAmount', 'utrNumber', 'paymentScreenshot',
+        'paymentStatus', 'orderStatus', 'adminNotes', 'createdAt', 'updatedAt'
+      ])
+      && data.orderId is string && data.orderId.size() >= 6 && data.orderId.size() <= 40 && data.orderId.matches('^[A-Z0-9\\-]+$')
+      && data.orderSecret is string && data.orderSecret.size() >= 16 && data.orderSecret.size() <= 64 && data.orderSecret.matches('^[a-zA-Z0-9]+$')
+      && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 100
+      && data.mobileNumber is string && data.mobileNumber.size() == 10 && data.mobileNumber.matches('^[6-9][0-9]{9}$')
+      && data.houseFlat is string && data.houseFlat.size() >= 1 && data.houseFlat.size() <= 120
+      && data.streetArea is string && data.streetArea.size() >= 2 && data.streetArea.size() <= 180
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+      && data.state is string && data.state.size() >= 2 && data.state.size() <= 80
+      && data.pinCode is string && data.pinCode.size() == 6 && data.pinCode.matches('^[1-9][0-9]{5}$')
+      && data.landmark is string && data.landmark.size() <= 160
+      && data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 120
+      && data.unitPrice is number && data.unitPrice >= 1 && data.unitPrice <= 100000
+      && data.quantity is int && data.quantity >= 1 && data.quantity <= 20
+      && data.totalAmount is number && data.totalAmount == data.unitPrice * data.quantity
+      && data.utrNumber is string && data.utrNumber.size() <= 60
+      && data.paymentScreenshot is string && data.paymentScreenshot.size() <= 450000
+      && data.paymentStatus in ['Unpaid', 'Pending Verification', 'Verified', 'Rejected']
+      && data.orderStatus in ['New Order', 'Payment Pending', 'Payment Verified', 'Processing', 'Shipped', 'Delivered', 'Cancelled']
+      && data.adminNotes is string && data.adminNotes.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderReceipt(data) {
+      return data.keys().hasAll([
+        'orderId', 'productName', 'unitPrice', 'quantity', 'totalAmount',
+        'paymentStatus', 'orderStatus', 'utrLast4', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'orderId', 'productName', 'unitPrice', 'quantity', 'totalAmount',
+        'paymentStatus', 'orderStatus', 'utrLast4', 'createdAt', 'updatedAt'
+      ])
+      && data.orderId is string && data.orderId.size() >= 6 && data.orderId.size() <= 40 && data.orderId.matches('^[A-Z0-9\\-]+$')
+      && data.productName is string && data.productName.size() >= 2 && data.productName.size() <= 120
+      && data.unitPrice is number && data.unitPrice >= 1 && data.unitPrice <= 100000
+      && data.quantity is int && data.quantity >= 1 && data.quantity <= 20
+      && data.totalAmount is number && data.totalAmount == data.unitPrice * data.quantity
+      && data.paymentStatus in ['Unpaid', 'Pending Verification', 'Verified', 'Rejected']
+      && data.orderStatus in ['New Order', 'Payment Pending', 'Payment Verified', 'Processing', 'Shipped', 'Delivered', 'Cancelled']
+      && data.utrLast4 is string && data.utrLast4.size() <= 8
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'store';
+      allow list: if isAdmin();
+      allow create, update: if isValidId(settingId)
+        && settingId == 'store'
+        && isAdmin()
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().orderId == orderId
+        && incoming().paymentStatus == 'Unpaid'
+        && incoming().orderStatus == 'New Order'
+        && incoming().utrNumber == ''
+        && incoming().paymentScreenshot == ''
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/order_receipts/$(orderId))
+        && (
+          (exists(/databases/$(database)/documents/settings/store) && incoming().unitPrice == get(/databases/$(database)/documents/settings/store).data.price) ||
+          (!exists(/databases/$(database)/documents/settings/store) && incoming().unitPrice == 600)
+        );
+      allow update: if isValidId(orderId) && isValidOrder(incoming()) && (
+        (
+          isAdmin()
+          && incoming().orderId == existing().orderId
+          && incoming().orderSecret == existing().orderSecret
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'orderStatus', 'adminNotes', 'updatedAt'])
+        ) || (
+          existing().paymentStatus == 'Unpaid'
+          && incoming().paymentStatus == 'Pending Verification'
+          && incoming().orderStatus == 'Payment Pending'
+          && incoming().orderSecret == existing().orderSecret
+          && incoming().utrNumber.size() >= 6
+          && incoming().utrNumber.size() <= 60
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['utrNumber', 'paymentScreenshot', 'paymentStatus', 'orderStatus', 'updatedAt'])
+        )
+      );
+      allow delete: if false;
+    }
+
+    match /order_receipts/{orderId} {
+      allow get: if isValidId(orderId);
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId)
+        && isValidOrderReceipt(incoming())
+        && incoming().orderId == orderId
+        && incoming().paymentStatus == 'Unpaid'
+        && incoming().orderStatus == 'New Order'
+        && incoming().utrLast4 == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && existsAfter(/databases/$(database)/documents/orders/$(orderId))
+        && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.totalAmount == incoming().totalAmount;
+      allow update: if isValidId(orderId) && isValidOrderReceipt(incoming()) && (
+        (
+          isAdmin()
+          && incoming().orderId == existing().orderId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'orderStatus', 'updatedAt'])
+        ) || (
+          existing().paymentStatus == 'Unpaid'
+          && incoming().paymentStatus == 'Pending Verification'
+          && incoming().orderStatus == 'Payment Pending'
+          && getAfter(/databases/$(database)/documents/orders/$(orderId)).data.paymentStatus == 'Pending Verification'
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'orderStatus', 'utrLast4', 'updatedAt'])
+        )
+      );
+      allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+  }
+}

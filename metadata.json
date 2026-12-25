@@ -1,0 +1,6 @@
+{
+  "name": "VanaVeda Ayurvedic Hair Oil",
+  "description": "Premium Ayurvedic hair-care e-commerce storefront, UPI checkout, and admin management dashboard for VanaVeda.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

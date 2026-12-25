@@ -1,0 +1,171 @@
+{
+  "entities": {
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Editable storefront product configuration, UPI payment details, and business/legal content managed by the administrator.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "price": { "type": "number" },
+        "currency": { "type": "string", "enum": ["INR"] },
+        "currencySymbol": { "type": "string", "enum": ["₹"] },
+        "netQuantity": { "type": "string", "maxLength": 60 },
+        "shortTagline": { "type": "string", "maxLength": 240 },
+        "productDescription": { "type": "string", "maxLength": 2500 },
+        "ingredients": { "type": "string", "maxLength": 2500 },
+        "usageInstructions": { "type": "string", "maxLength": 2500 },
+        "manufacturerDetails": { "type": "string", "maxLength": 1000 },
+        "productImageUrl": { "type": "string", "maxLength": 500000 },
+        "upiId": { "type": "string", "maxLength": 120 },
+        "upiMerchantName": { "type": "string", "maxLength": 120 },
+        "upiQrImageUrl": { "type": "string", "maxLength": 500000 },
+        "businessAddress": { "type": "string", "maxLength": 500 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "supportPhone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 20 },
+        "aboutContent": { "type": "string", "maxLength": 5000 },
+        "privacyPolicy": { "type": "string", "maxLength": 8000 },
+        "termsConditions": { "type": "string", "maxLength": 8000 },
+        "shippingPolicy": { "type": "string", "maxLength": 8000 },
+        "returnPolicy": { "type": "string", "maxLength": 8000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "brandName",
+        "productName",
+        "price",
+        "currency",
+        "currencySymbol",
+        "netQuantity",
+        "shortTagline",
+        "productDescription",
+        "ingredients",
+        "usageInstructions",
+        "manufacturerDetails",
+        "productImageUrl",
+        "upiId",
+        "upiMerchantName",
+        "upiQrImageUrl",
+        "businessAddress",
+        "supportEmail",
+        "supportPhone",
+        "whatsappNumber",
+        "aboutContent",
+        "privacyPolicy",
+        "termsConditions",
+        "shippingPolicy",
+        "returnPolicy",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Full customer order including PII delivery address, UTR transaction reference, optional payment screenshot, and fulfillment status.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "orderSecret": { "type": "string", "minLength": 16, "maxLength": 64, "pattern": "^[a-zA-Z0-9]+$" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "mobileNumber": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^[6-9][0-9]{9}$" },
+        "houseFlat": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "streetArea": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "pinCode": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^[1-9][0-9]{5}$" },
+        "landmark": { "type": "string", "maxLength": 160 },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "unitPrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "utrNumber": { "type": "string", "maxLength": 60 },
+        "paymentScreenshot": { "type": "string", "maxLength": 450000 },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Pending Verification", "Verified", "Rejected"] },
+        "orderStatus": { "type": "string", "enum": ["New Order", "Payment Pending", "Payment Verified", "Processing", "Shipped", "Delivered", "Cancelled"] },
+        "adminNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "orderSecret",
+        "customerName",
+        "mobileNumber",
+        "houseFlat",
+        "streetArea",
+        "city",
+        "state",
+        "pinCode",
+        "landmark",
+        "productName",
+        "unitPrice",
+        "quantity",
+        "totalAmount",
+        "utrNumber",
+        "paymentScreenshot",
+        "paymentStatus",
+        "orderStatus",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderReceipt": {
+      "title": "OrderReceipt",
+      "description": "Non-PII order status snapshot used by customers to track payment verification and fulfillment without exposing customer addresses or phone numbers.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "productName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "unitPrice": { "type": "number" },
+        "quantity": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "paymentStatus": { "type": "string", "enum": ["Unpaid", "Pending Verification", "Verified", "Rejected"] },
+        "orderStatus": { "type": "string", "enum": ["New Order", "Payment Pending", "Payment Verified", "Processing", "Shipped", "Delivered", "Cancelled"] },
+        "utrLast4": { "type": "string", "maxLength": 8 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "productName",
+        "unitPrice",
+        "quantity",
+        "totalAmount",
+        "paymentStatus",
+        "orderStatus",
+        "utrLast4",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Administrator registry mapping Firebase Auth UIDs to admin privileges.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Publicly readable store configuration (document ID 'store'), writable only by verified administrators."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing full shipping PII and payment proof. Strictly readable/listable only by administrators."
+    },
+    "/order_receipts/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderReceipt" },
+      "description": "Non-PII order status document paired atomically with each order for customer status confirmation."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator allowlist documents."
+    }
+  }
+}
